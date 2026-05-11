@@ -1,134 +1,132 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 
 function App() {
+
   const [crops, setCrops] = useState([]);
-  const [name, setName] = useState("");
-  const [type, setType] = useState("");
-  const [disease, setDisease] = useState("");
+  const [form, setForm] = useState({
+    name: "",
+    type: "",
+    disease: ""
+  });
   const [editId, setEditId] = useState(null);
+
+  const API = "https://farmcare-backend-new-y1se.onrender.com";
 
   // Fetch crops
   const fetchCrops = () => {
-    axios.get("http://localhost:8080/all")
-      .then(res => setCrops(res.data))
-      .catch(err => console.error(err));
+    fetch(`${API}/all`)
+      .then(res => res.json())
+      .then(data => setCrops(data));
   };
 
   useEffect(() => {
     fetchCrops();
   }, []);
 
-  // Add OR Update
-  const saveCrop = () => {
-    if (!name || !type || !disease) {
-      alert("Fill all fields");
-      return;
-    }
+  // Handle input change
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
 
-    if (editId === null) {
-      // ADD
-      axios.post("http://localhost:8080/add", {
-        name, type, disease
+  // Add or Update
+  const handleSubmit = () => {
+    if (editId) {
+      // UPDATE
+      fetch(`${API}/update/${editId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form)
       }).then(() => {
         fetchCrops();
-        clearForm();
+        setEditId(null);
+        setForm({ name: "", type: "", disease: "" });
       });
     } else {
-      // UPDATE
-      axios.put(`http://localhost:8080/update/${editId}`, {
-        name, type, disease
+      // ADD
+      fetch(`${API}/add`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form)
       }).then(() => {
         fetchCrops();
-        clearForm();
+        setForm({ name: "", type: "", disease: "" });
       });
     }
   };
 
   // Delete
   const deleteCrop = (id) => {
-    axios.delete(`http://localhost:8080/delete/${id}`)
-      .then(() => fetchCrops());
+    fetch(`${API}/delete/${id}`, {
+      method: "DELETE"
+    }).then(() => fetchCrops());
   };
 
   // Edit
   const editCrop = (crop) => {
-    setName(crop.name);
-    setType(crop.type);
-    setDisease(crop.disease);
+    setForm({
+      name: crop.name,
+      type: crop.type,
+      disease: crop.disease
+    });
     setEditId(crop.id);
   };
 
-  // Clear form
-  const clearForm = () => {
-    setName("");
-    setType("");
-    setDisease("");
-    setEditId(null);
-  };
-
   return (
-  <div style={{ padding: "20px", fontFamily: "Arial" }}>
-    <h1 style={{ color: "green" }}>🌾 FarmCare Crops</h1>
+    <div style={{ padding: "20px" }}>
+      <h2>🌾 FarmCare</h2>
 
-    {/* FORM */}
-    <div style={{
-      border: "1px solid #ccc",
-      padding: "15px",
-      borderRadius: "10px",
-      width: "300px",
-      marginBottom: "20px"
-    }}>
-      <input
-        placeholder="Name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      /><br /><br />
-
-      <input
-        placeholder="Type"
-        value={type}
-        onChange={(e) => setType(e.target.value)}
-      /><br /><br />
-
-      <input
-        placeholder="Disease"
-        value={disease}
-        onChange={(e) => setDisease(e.target.value)}
-      /><br /><br />
-
-      <button onClick={saveCrop}>
-        {editId === null ? "Add Crop ➕" : "Update Crop ✏️"}
-      </button>
-
-      {editId !== null && (
-        <button onClick={clearForm} style={{ marginLeft: "10px" }}>
-          Cancel ❌
-        </button>
-      )}
-    </div>
-
-    {/* DATA */}
-    {crops.map(crop => (
-      <div key={crop.id} style={{
-        border: "1px solid #ddd",
-        padding: "10px",
-        marginBottom: "10px",
-        borderRadius: "8px",
-        width: "300px"
-      }}>
-        <h3>{crop.name}</h3>
-        <p>Type: {crop.type}</p>
-        <p>Disease: {crop.disease}</p>
-
-        <button onClick={() => editCrop(crop)}>Edit ✏️</button>
-        <button onClick={() => deleteCrop(crop.id)} style={{ marginLeft: "10px" }}>
-          Delete ❌
+      {/* FORM */}
+      <div style={{ marginBottom: "20px" }}>
+        <input
+          name="name"
+          placeholder="Name"
+          value={form.name}
+          onChange={handleChange}
+        />
+        <input
+          name="type"
+          placeholder="Type"
+          value={form.type}
+          onChange={handleChange}
+        />
+        <input
+          name="disease"
+          placeholder="Disease"
+          value={form.disease}
+          onChange={handleChange}
+        />
+        <button onClick={handleSubmit} style={{ marginLeft: "10px" }}>
+          {editId ? "Update" : "Add"}
         </button>
       </div>
-    ))}
-  </div>
-);
+
+      {/* LIST */}
+      {crops.map(crop => (
+        <div
+          key={crop.id}
+          style={{
+            border: "1px solid #ddd",
+            padding: "10px",
+            marginBottom: "10px",
+            borderRadius: "8px",
+            width: "300px"
+          }}
+        >
+          <h3>{crop.name}</h3>
+          <p>Type: {crop.type}</p>
+          <p>Disease: {crop.disease}</p>
+
+          <button onClick={() => editCrop(crop)}>Edit ✏️</button>
+          <button
+            onClick={() => deleteCrop(crop.id)}
+            style={{ marginLeft: "10px" }}
+          >
+            Delete ❌
+          </button>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export default App;
