@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 function App() {
   const [crops, setCrops] = useState([]);
+  const [search, setSearch] = useState("");
   const [form, setForm] = useState({
     name: "",
     type: "",
@@ -102,7 +103,7 @@ function App() {
           padding: "20px",
           borderRadius: "12px",
           boxShadow: "0 2px 10px rgba(0,0,0,0.1)",
-          marginBottom: "30px",
+          marginBottom: "20px",
           textAlign: "center",
         }}
       >
@@ -161,56 +162,83 @@ function App() {
         </button>
       </div>
 
-      {/* Crop List */}
-      {crops.map((crop) => (
-        <div
-          key={crop.id}
+      {/* Search Box */}
+      <div
+        style={{
+          textAlign: "center",
+          marginBottom: "20px",
+        }}
+      >
+        <input
+          type="text"
+          placeholder="🔍 Search Crop..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
           style={{
-            background: "white",
-            borderRadius: "12px",
-            padding: "15px",
-            marginBottom: "15px",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+            padding: "10px",
+            width: "300px",
+            borderRadius: "8px",
+            border: "1px solid #ccc",
           }}
-        >
-          <h3>{crop.name}</h3>
-          <p>
-            <strong>Type:</strong> {crop.type}
-          </p>
-          <p>
-            <strong>Disease:</strong> {crop.disease}
-          </p>
+        />
+      </div>
 
-          <button
-            onClick={() => editCrop(crop)}
+      {/* Crop List */}
+      {crops
+        .filter((crop) =>
+          crop.name.toLowerCase().includes(search.toLowerCase())
+        )
+        .map((crop) => (
+          <div
+            key={crop.id}
             style={{
-              background: "#1976d2",
-              color: "white",
-              border: "none",
-              padding: "8px 15px",
-              borderRadius: "6px",
-              cursor: "pointer",
+              background: "white",
+              borderRadius: "12px",
+              padding: "15px",
+              marginBottom: "15px",
+              boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
             }}
           >
-            Edit ✏️
-          </button>
+            <h3>{crop.name}</h3>
 
-          <button
-            onClick={() => deleteCrop(crop.id)}
-            style={{
-              background: "#d32f2f",
-              color: "white",
-              border: "none",
-              padding: "8px 15px",
-              borderRadius: "6px",
-              cursor: "pointer",
-              marginLeft: "10px",
-            }}
-          >
-            Delete ❌
-          </button>
-        </div>
-      ))}
+            <p>
+              <strong>Type:</strong> {crop.type}
+            </p>
+
+            <p>
+              <strong>Disease:</strong> {crop.disease}
+            </p>
+
+            <button
+              onClick={() => editCrop(crop)}
+              style={{
+                background: "#1976d2",
+                color: "white",
+                border: "none",
+                padding: "8px 15px",
+                borderRadius: "6px",
+                cursor: "pointer",
+              }}
+            >
+              Edit ✏️
+            </button>
+
+            <button
+              onClick={() => deleteCrop(crop.id)}
+              style={{
+                background: "#d32f2f",
+                color: "white",
+                border: "none",
+                padding: "8px 15px",
+                borderRadius: "6px",
+                cursor: "pointer",
+                marginLeft: "10px",
+              }}
+            >
+              Delete ❌
+            </button>
+          </div>
+        ))}
     </div>
   );
 }
