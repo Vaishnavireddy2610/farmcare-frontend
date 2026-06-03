@@ -1,22 +1,28 @@
 import { useEffect, useState } from "react";
 
 function App() {
-
   const [crops, setCrops] = useState([]);
   const [form, setForm] = useState({
     name: "",
     type: "",
-    disease: ""
+    disease: "",
   });
   const [editId, setEditId] = useState(null);
 
   const API = "https://farmcare-backend-new-y1se.onrender.com";
 
+  const pageStyle = {
+    minHeight: "100vh",
+    background: "#f4fff4",
+    padding: "30px",
+    fontFamily: "Arial, sans-serif",
+  };
+
   // Fetch crops
   const fetchCrops = () => {
     fetch(`${API}/all`)
-      .then(res => res.json())
-      .then(data => setCrops(data));
+      .then((res) => res.json())
+      .then((data) => setCrops(data));
   };
 
   useEffect(() => {
@@ -31,25 +37,31 @@ function App() {
   // Add or Update
   const handleSubmit = () => {
     if (editId) {
-      // UPDATE
       fetch(`${API}/update/${editId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form)
+        body: JSON.stringify(form),
       }).then(() => {
         fetchCrops();
         setEditId(null);
-        setForm({ name: "", type: "", disease: "" });
+        setForm({
+          name: "",
+          type: "",
+          disease: "",
+        });
       });
     } else {
-      // ADD
       fetch(`${API}/add`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form)
+        body: JSON.stringify(form),
       }).then(() => {
         fetchCrops();
-        setForm({ name: "", type: "", disease: "" });
+        setForm({
+          name: "",
+          type: "",
+          disease: "",
+        });
       });
     }
   };
@@ -57,7 +69,7 @@ function App() {
   // Delete
   const deleteCrop = (id) => {
     fetch(`${API}/delete/${id}`, {
-      method: "DELETE"
+      method: "DELETE",
     }).then(() => fetchCrops());
   };
 
@@ -66,60 +78,134 @@ function App() {
     setForm({
       name: crop.name,
       type: crop.type,
-      disease: crop.disease
+      disease: crop.disease,
     });
     setEditId(crop.id);
   };
 
   return (
-    <div style={{ padding: "20px" }}>
-      <h2>🌾 FarmCare</h2>
+    <div style={pageStyle}>
+      <h1
+        style={{
+          color: "#2e7d32",
+          textAlign: "center",
+          marginBottom: "30px",
+        }}
+      >
+        🌾 FarmCare Management System
+      </h1>
 
-      {/* FORM */}
-      <div style={{ marginBottom: "20px" }}>
+      {/* Form */}
+      <div
+        style={{
+          background: "white",
+          padding: "20px",
+          borderRadius: "12px",
+          boxShadow: "0 2px 10px rgba(0,0,0,0.1)",
+          marginBottom: "30px",
+          textAlign: "center",
+        }}
+      >
         <input
           name="name"
-          placeholder="Name"
+          placeholder="Crop Name"
           value={form.name}
           onChange={handleChange}
+          style={{
+            padding: "10px",
+            margin: "5px",
+            borderRadius: "8px",
+            border: "1px solid #ccc",
+          }}
         />
+
         <input
           name="type"
-          placeholder="Type"
+          placeholder="Crop Type"
           value={form.type}
           onChange={handleChange}
+          style={{
+            padding: "10px",
+            margin: "5px",
+            borderRadius: "8px",
+            border: "1px solid #ccc",
+          }}
         />
+
         <input
           name="disease"
           placeholder="Disease"
           value={form.disease}
           onChange={handleChange}
+          style={{
+            padding: "10px",
+            margin: "5px",
+            borderRadius: "8px",
+            border: "1px solid #ccc",
+          }}
         />
-        <button onClick={handleSubmit} style={{ marginLeft: "10px" }}>
-          {editId ? "Update" : "Add"}
+
+        <button
+          onClick={handleSubmit}
+          style={{
+            background: "#2e7d32",
+            color: "white",
+            border: "none",
+            padding: "10px 20px",
+            borderRadius: "8px",
+            cursor: "pointer",
+            marginLeft: "10px",
+          }}
+        >
+          {editId ? "Update Crop" : "Add Crop"}
         </button>
       </div>
 
-      {/* LIST */}
-      {crops.map(crop => (
+      {/* Crop List */}
+      {crops.map((crop) => (
         <div
           key={crop.id}
           style={{
-            border: "1px solid #ddd",
-            padding: "10px",
-            marginBottom: "10px",
-            borderRadius: "8px",
-            width: "300px"
+            background: "white",
+            borderRadius: "12px",
+            padding: "15px",
+            marginBottom: "15px",
+            boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
           }}
         >
           <h3>{crop.name}</h3>
-          <p>Type: {crop.type}</p>
-          <p>Disease: {crop.disease}</p>
+          <p>
+            <strong>Type:</strong> {crop.type}
+          </p>
+          <p>
+            <strong>Disease:</strong> {crop.disease}
+          </p>
 
-          <button onClick={() => editCrop(crop)}>Edit ✏️</button>
+          <button
+            onClick={() => editCrop(crop)}
+            style={{
+              background: "#1976d2",
+              color: "white",
+              border: "none",
+              padding: "8px 15px",
+              borderRadius: "6px",
+              cursor: "pointer",
+            }}
+          >
+            Edit ✏️
+          </button>
+
           <button
             onClick={() => deleteCrop(crop.id)}
-            style={{ marginLeft: "10px" }}
+            style={{
+              background: "#d32f2f",
+              color: "white",
+              border: "none",
+              padding: "8px 15px",
+              borderRadius: "6px",
+              cursor: "pointer",
+              marginLeft: "10px",
+            }}
           >
             Delete ❌
           </button>
